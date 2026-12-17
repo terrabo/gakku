@@ -29,6 +29,9 @@ button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(
 .card small{display:block;font-size:13px;opacity:.95}
 .card b{display:block;font-size:24px;line-height:1.25}
 .card.empty{background:#c9d0d5}
+.card.multi b{font-size:18px}
+.card.multi b i{font-style:normal;white-space:nowrap}
+.card.multi b span{display:block;font-size:13px;font-weight:400;opacity:.95}
 .msg{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
 .msg.warn{background:#fff4d6}
 .msg:empty{display:none}
@@ -160,11 +163,17 @@ function fitPicked() {
 }
 
 // ---- 結果の表示 ----
-function setCards(sho, chu, extra) {
-  for (const [k, v] of [['sho', sho], ['chu', chu]]) {
+function setCards(sho, chu) {
+  // sho / chu: 学校名の配列（1校なら確定、2校以上なら「番地で分かれる」候補）
+  for (const [k, v, full] of [['sho', sho, '小学校'], ['chu', chu, '中学校']]) {
     const b = k === 'sho' ? $('bSho') : $('bChu');
-    $(k === 'sho' ? 'tSho' : 'tChu').textContent = v || '－';
-    b.classList.toggle('empty', !v);
+    const t = $(k === 'sho' ? 'tSho' : 'tChu');
+    const list = (v || []).filter(Boolean);
+    b.classList.toggle('empty', !list.length);
+    b.classList.toggle('multi', list.length > 1);
+    if (list.length === 1) t.textContent = list[0] + full;
+    else if (list.length > 1) t.innerHTML = list.map(x => '<i>' + x + SUF[k] + '</i>').join('・') + '<span>番地で分かれます</span>';
+    else t.textContent = '－';
   }
 }
 const cmp = (x, y) => x[0] - y[0] || x[1] - y[1];
@@ -191,10 +200,10 @@ function pickTown() {
   $('banbox').hidden = whole || (shoSet.length === 1 && chuSet.length === 1);
   let m = '';
   if (shoSet.length === 1 && chuSet.length === 1) {
-    setCards(shoSet[0] + '小学校', chuSet[0] + '中学校');
+    setCards(shoSet, chuSet);
     m = `<b>${T.n}</b> は、${whole ? '町名全体が' : 'どの番地も'}この学区です。`;
   } else {
-    setCards(shoSet.length === 1 ? shoSet[0] + '小学校' : '', chuSet.length === 1 ? chuSet[0] + '中学校' : '');
+    setCards(shoSet, chuSet);
     m = `<b>${T.n}</b> は、<b>番地によって学区が分かれます</b>。② に番・号を入れて「調べる」を押してください（表の住居表示番号を見ても分かります）。`;
   }
   if (!T.ll) m += '<br>※この町名は地図の位置が分からないため、ピンを立てていません。';
@@ -222,11 +231,11 @@ async function pickBan() {
     return;
   }
   if (sho.length > 1 || chu.length > 1) {
-    setCards(sho.length === 1 ? sho[0] + '小学校' : '', chu.length === 1 ? chu[0] + '中学校' : '');
+    setCards(sho, chu);
     $('msg').className = 'msg warn';
     $('msg').innerHTML = `${T.n} ${ban}番 は、<b>号によって学区が分かれます</b>。号も入れてください。`;
   } else {
-    setCards(sho[0] + '小学校', chu[0] + '中学校');
+    setCards(sho, chu);
     $('msg').className = 'msg';
     $('msg').innerHTML = `<b>${T.n} ${ban}番${v[1] !== null ? v[1] + '号' : ''}</b> の学区です。` + choiceText(hits);
   }
