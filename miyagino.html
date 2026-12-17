@@ -32,6 +32,10 @@ button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(
 .card.multi b{font-size:18px}
 .card.multi b i{font-style:normal;white-space:nowrap}
 .card.multi b span{display:block;font-size:13px;font-weight:400;opacity:.95}
+.estate{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.estate a{display:block;background:#fff;border:2px solid var(--sho);color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:700;text-decoration:none}
+.estate a:hover{background:#fff4ea}
+.estate a small{display:block;font-weight:400;font-size:12px;opacity:.8}
 .msg{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
 .msg.warn{background:#fff4d6}
 .msg:empty{display:none}
@@ -78,6 +82,7 @@ tr.hit td{background:#fff1c2;font-weight:700}
         <button class="card sho empty" id="bSho" aria-pressed="true"><small>小学校</small><b id="tSho">－</b></button>
         <button class="card chu empty" id="bChu" aria-pressed="false"><small>中学校</small><b id="tChu">－</b></button>
       </div>
+      <div class="estate" id="estate" hidden></div>
       <div class="msg" id="msg"></div>
       <div class="tblbox" id="tblbox" hidden>
         <table><thead><tr><th>住居表示番号</th><th>小学校</th><th>中学校</th></tr></thead><tbody id="tbl"></tbody></table>
@@ -101,6 +106,10 @@ const INF = 1e6;
 const $ = id => document.getElementById(id);
 const COL = {sho:'#e07a2e', chu:'#2a6fb0'};
 const SUF = {sho:'小', chu:'中'};
+// 小学校の学区ごとの物件特集（TERRABOのホームページ）
+const ESTATE = {
+  '鶴谷': 'https://www.terrabo.co.jp/sp-gakku-tsurugaya/'
+};
 
 // ---- 町名のプルダウン ----
 const groups = {};
@@ -175,6 +184,9 @@ function setCards(sho, chu) {
     else if (list.length > 1) t.innerHTML = list.map(x => '<i>' + x + SUF[k] + '</i>').join('・') + '<span>番地で分かれます</span>';
     else t.textContent = '－';
   }
+  const ls = (sho || []).filter(x => ESTATE[x]);
+  $('estate').innerHTML = ls.map(x => `<a href="${ESTATE[x]}" target="_blank" rel="noopener">${x}小学区の一戸建て・土地を見る<small>TERRABOのホームページで物件をさがせます</small></a>`).join('');
+  $('estate').hidden = !ls.length;
 }
 const cmp = (x, y) => x[0] - y[0] || x[1] - y[1];
 function inRange(r, v) { return r.a && cmp(r.a, v) <= 0 && cmp(v, r.b) <= 0; }
